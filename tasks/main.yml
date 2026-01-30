@@ -1,0 +1,25 @@
+#SPDX-License-Identifier: MIT-0
+---
+- name: Get latest release of a public repository
+  community.general.github_release:
+    user: obsidianmd
+    repo: obsidian-releases
+    action: latest_release
+  register: release
+
+- name: Download package
+  ansible.builtin.get_url:
+    url: https://github.com/obsidianmd/obsidian-releases/releases/download/{{ release.tag }}/obsidian_{{ release.tag[1:] }}_amd64.deb
+    dest: /tmp
+    mode: "644"
+
+- name: Install Obsidian
+  ansible.builtin.apt:
+    deb: /tmp/obsidian_{{ release.tag[1:] }}_amd64.deb
+    state: present
+  become: true
+
+- name: Delete package
+  ansible.builtin.file:
+    path: /tmp/obsidian_{{ release.tag[1:] }}_amd64.deb
+    state: absent
